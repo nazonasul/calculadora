@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            background: radial-gradient(circle, #1e1e2f 0%, #0f0f1a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculadora {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            grid-template-rows: minmax(110px, auto) repeat(5, 75px);
+            gap: 15px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .visor {
+            grid-column: 1 / -1;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .historico {
+            color: rgba(0, 210, 255, 0.7);
+            font-size: 1.1rem;
+            min-height: 1.2rem;
+        }
+
+        .resultado {
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        button {
+            cursor: pointer;
+            font-size: 1.3rem;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: #efefef;
+            border-radius: 18px;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .operador { 
+            color: #00d2ff; 
+            background: rgba(0, 210, 255, 0.1);
+        }
+
+        .limpar { 
+            color: #ff5e62; 
+            background: rgba(255, 94, 98, 0.1);
+        }
+
+        .igual {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: white;
+        }
+
+        .dobro { grid-column: span 2; }
+    </style>
+</head>
+<body>
+
+    <div class="calculadora">
+        <div class="visor">
+            <div id="historico" class="historico"></div>
+            <div id="resultado" class="resultado">0</div>
+        </div>
+        <button class="dobro limpar" onclick="resetar()">AC</button>
+        <button class="limpar" onclick="apagar()">DEL</button>
+        <button class="operador" onclick="definirOperacao('÷')">÷</button>
+        <button onclick="digitar('7')">7</button>
+        <button onclick="digitar('8')">8</button>
+        <button onclick="digitar('9')">9</button>
+        <button class="operador" onclick="definirOperacao('×')">×</button>
+        <button onclick="digitar('4')">4</button>
+        <button onclick="digitar('5')">5</button>
+        <button onclick="digitar('6')">6</button>
+        <button class="operador" onclick="definirOperacao('+')">+</button>
+        <button onclick="digitar('1')">1</button>
+        <button onclick="digitar('2')">2</button>
+        <button onclick="digitar('3')">3</button>
+        <button class="operador" onclick="definirOperacao('-')">-</button>
+        <button onclick="digitar('.')">.</button>
+        <button onclick="digitar('0')">0</button>
+        <button class="dobro igual" onclick="finalizar()">=</button>
+    </div>
+
+    <script>
+        let valorAtual = '0';
+        let valorAnterior = '';
+        let operacaoAtiva = undefined;
+
+        const telaResultado = document.getElementById('resultado');
+        const telaHistorico = document.getElementById('historico');
+
+        function digitar(numero) {
+            if (numero === '.' && valorAtual.includes('.')) return;
+            if (valorAtual === '0' && numero !== '.') {
+                valorAtual = numero;
+            } else {
+                valorAtual += numero;
+            }
+            atualizarTela();
+        }
+
+        function definirOperacao(op) {
+            if (valorAtual === '') return;
+            if (valorAnterior !== '') finalizar();
+            operacaoAtiva = op;
+            valorAnterior = valorAtual;
+            valorAtual = '';
+            atualizarTela();
+        }
+
+        function finalizar() {
+            let calculo;
+            const anterior = parseFloat(valorAnterior);
+            const atual = parseFloat(valorAtual);
+
+            if (isNaN(anterior) || isNaN(atual)) return;
+
+            if (operacaoAtiva === '+') calculo = anterior + atual;
+            if (operacaoAtiva === '-') calculo = anterior - atual;
+            if (operacaoAtiva === '×') calculo = anterior * atual;
+            if (operacaoAtiva === '÷') calculo = anterior / atual;
+
+            valorAtual = calculo.toString();
+            operacaoAtiva = undefined;
+            valorAnterior = '';
+            atualizarTela();
+        }
+
+        function resetar() {
+            valorAtual = '0';
+            valorAnterior = '';
+            operacaoAtiva = undefined;
+            atualizarTela();
+        }
+
+        function apagar() {
+            if (valorAtual === '0') return;
+            valorAtual = valorAtual.slice(0, -1);
+            if (valorAtual === '') valorAtual = '0';
+            atualizarTela();
+        }
+
+        function atualizarTela() {
+            telaResultado.innerText = valorAtual;
+            telaHistorico.innerText = operacaoAtiva ? `${valorAnterior} ${operacaoAtiva}` : '';
+        }
+    </script>
+</body>
+</html>
